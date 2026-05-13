@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raqam Tizimlari Konvertori</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: #2c3e50; min-height: 100vh; display: flex; justify-content: center; align-items: center; color: white; padding: 20px; }
+        .converter { background: #34495e; padding: 25px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); width: 100%; max-width: 380px; }
+        h2 { text-align: center; margin-bottom: 20px; color: #ecf0f1; }
+        input { width: 100%; padding: 12px; border: 2px solid #7f8c8d; background: #2c3e50; color: white; border-radius: 8px; font-size: 16px; margin-bottom: 15px; outline: none; }
+        input:focus { border-color: #3498db; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .system { background: #2c3e50; padding: 12px; border-radius: 8px; border: 1px solid #7f8c8d; }
+        .system label { font-size: 13px; color: #bdc3c7; display: block; margin-bottom: 5px; }
+        .system .val { font-family: monospace; font-size: 15px; color: #3498db; min-height: 20px; word-break: break-all; }
+        .error { color: #e74c3c; font-size: 13px; margin-top: 5px; display: none; }
+    </style>
+</head>
+<body>
+    <div class="converter">
+        <h2>🔢 Raqam Tizimlari Konvertori</h2>
+        <input type="text" id="input" placeholder="Raqam kiriting...">
+        <div class="error" id="error">Noto'g'ri qiymat!</div>
+        <div class="grid">
+            <div class="system"><label>Decimal (10)</label><div class="val" id="dec">-</div></div>
+            <div class="system"><label>Binary (2)</label><div class="val" id="bin">-</div></div>
+            <div class="system"><label>Octal (8)</label><div class="val" id="oct">-</div></div>
+            <div class="system"><label>Hexadecimal (16)</label><div class="val" id="hex">-</div></div>
+        </div>
+    </div>
+
+    <script>
+        const input = document.getElementById('input');
+        const error = document.getElementById('error');
+
+        input.addEventListener('input', () => {
+            const val = input.value.trim();
+            if (!val) return clearAll();
+            
+            let dec;
+            try {
+                // Auto-detect: if starts with 0x -> hex, 0o -> oct, 0b -> bin, else dec
+                if (/^0x/i.test(val)) dec = parseInt(val, 16);
+                else if (/^0o/i.test(val)) dec = parseInt(val.slice(2), 8);
+                else if (/^0b/i.test(val)) dec = parseInt(val.slice(2), 2);
+                else dec = parseInt(val, 10);
+                
+                if (isNaN(dec) || dec < 0) throw new Error();
+                error.style.display = 'none';
+                
+                document.getElementById('dec').textContent = dec;
+                document.getElementById('bin').textContent = dec.toString(2);
+                document.getElementById('oct').textContent = dec.toString(8);
+                document.getElementById('hex').textContent = dec.toString(16).toUpperCase();
+            } catch {
+                error.style.display = 'block';
+                clearAll();
+            }
+        });
+
+        function clearAll() {
+            ['dec','bin','oct','hex'].forEach(id => document.getElementById(id).textContent = '-');
+        }
+    </script>
+</body>
+</html>
